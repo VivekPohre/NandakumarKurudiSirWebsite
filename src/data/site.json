@@ -7,8 +7,8 @@
   "photos": {
     "_note": "These photos are linked from the shared Google Photos album 'All Guruji'. For the live site, download each one into public/photos/ and change the value to e.g. 'photos/hero.jpg'.",
     "hero": "https://lh3.googleusercontent.com/pw/AP1GczPvsytgV6RWYBM62Cu4IzQRnfxERGLSXjaAZONiDDQKvL9THSPCdibK4ZIuUhrtwvw-jD2zOuJ00_8ZaHdpZRTz6RnmNyaBv24Hg_G1AWd4Iqppaq8=w1800",
-    "portrait": "https://lh3.googleusercontent.com/pw/AP1GczMxLgc3wM0-PopHAl3lhd1cfu5XcwYbTHdXrmQ0QR8FU6qToHcsGLondvx4AwTrZ5-fciL-Ul7Ku7K0VyWzpoLnUbfNbVrw9syGCRf4mcE4tu7KZ7A=w900",
-    "profile": "photos/portrait-harmonium.jpg",
+    "portrait": "photos/Sir_Profile.jpeg",
+    "profile": "photos/Sir_Hero.jpeg",
     "gallery": [
       "https://lh3.googleusercontent.com/pw/AP1GczMax6_x9cEty0LJmAT9M8pGi32BqIM4ZLj3l8SZm8N-DuFNHc_v7z1Jfe-ecKzLvw2A0PBvE9wdkcpgx_9HaFsxP1NmBonXhjuCDrrPXutxeI7yp6g=w900",
       "https://lh3.googleusercontent.com/pw/AP1GczPfMwB8cb5MjSmGXLJqOVD6vBXHph4f5DhAapQ-S3lbSLxdz8e1Bav9foZoVo2NP9BpjAKZ_cc9c7F1NwTg4t0szJILylU3I_YtekqJ34ZRvKs3Wt8=w900",
