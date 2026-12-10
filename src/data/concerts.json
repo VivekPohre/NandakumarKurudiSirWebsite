@@ -1,8 +1,8 @@
 {
   "_readme": "Add concerts here. date: YYYY-MM-DD (or just YYYY for older concerts). Concerts move from Upcoming to Past automatically after their date. Set sample: true only for placeholder rows.",
   "concerts": [
-    { "date": "2027-01-18", "time": "6:00 PM", "title": "Sample: Evening Khayal Recital", "venue": "Venue to be announced", "city": "Bengaluru", "mapUrl": "", "sample": true },
-    { "date": "2027-02-14", "time": "6:30 PM", "title": "Sample: Devaranama and Bhajan Sandhya", "venue": "Venue to be announced", "city": "Mysuru", "mapUrl": "", "sample": true },
+    { "date": "2027-01-27", "time": "6:00 PM", "title": "Bhakta Katha Gayana", "venue": "Ramā Devi Mandir, Malleshwaram", "city": "Bengaluru", "https://share.google/ex6r8RKChMlneuAIw": "", "sample": false },
+    { "date": "2027-02-07", "time": "6:30 PM", "title": "Purandara Aradhana Festival", "venue": "Purandara Aradhanotsava at Mulabagil District", "city": "Kolar", "mapUrl": "https://share.google/lCjT1gP4es9A603sv", "sample": false },
 
     { "date": "2019", "title": "Doordarshan National Programme", "venue": "Doordarshan", "city": "National telecast" },
     { "date": "2019", "title": "AIR National Programme of Music", "venue": "All India Radio", "city": "National broadcast" },
