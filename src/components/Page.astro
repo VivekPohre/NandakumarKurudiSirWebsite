@@ -1,0 +1,370 @@
+---
+import Base from '../layouts/Base.astro';
+import Ornament from './Ornament.astro';
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+import concertData from '../data/concerts.json';
+import { useT, list, languages, dictionaries, pageFor } from '../i18n/index.js';
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const nav = [
+  ['profile', 'nav.profile'],
+  ['parampara', 'nav.parampara'],
+  ['videos', 'nav.videos'],
+  ['concerts', 'nav.concerts'],
+  ['donate', 'nav.donate'],
+  ['contact', 'nav.contact'],
+];
+
+// Concerts: split at build time; a small script re-checks in the browser so
+// an old build never shows a finished concert as upcoming.
+const today = new Date().toISOString().slice(0, 10);
+const all = concertData.concerts;
+const upcoming = all.filter((c) => c.date.length === 10 && c.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+const past = all.filter((c) => !(c.date.length === 10 && c.date >= today)).sort((a, b) => b.date.localeCompare(a.date));
+
+const locale = { en: 'en-IN', kn: 'kn-IN', hi: 'hi-IN' }[lang];
+const fmt = (d, opts) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: 'Asia/Kolkata' }).format(new Date(d + 'T12:00:00+05:30'));
+
+const yt = site.youtube;
+// PREVIEW=1 builds a copy for the claude.ai preview, whose sandbox blocks outside
+// images and YouTube embeds. The real site never sets it.
+const preview = process.env.PREVIEW === '1';
+const photos = preview
+  ? { ...site.photos, hero: 'photos/portrait-harmonium.jpg', portrait: '', gallery: [] }
+  : site.photos;
+const featuredSrc = yt.featuredVideoId
+  ? `https://www.youtube-nocookie.com/embed/${yt.featuredVideoId}?rel=0`
+  : `https://www.youtube-nocookie.com/embed/videoseries?list=${yt.playlistId}&rel=0`;
+
+const categories = ['khayal', 'bhajan', 'devaranama', 'thumri', 'jugalbandi', 'other'];
+const catLabels = Object.fromEntries(categories.map((c) => [c, t(`videos.cat_${c}`)]));
+
+const upiLink = site.donation.upiId
+  ? `upi://pay?pa=${encodeURIComponent(site.donation.upiId)}&pn=${encodeURIComponent(site.donation.payeeName)}&cu=INR`
+  : '';
+const waLink = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(t('contact.whatsapp_text'))}`;
+
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+---
+<Base lang={lang} title={t('meta.title')} description={t('meta.description')}>
+  <!-- Floating header: name + gharana, globe language picker, swipeable nav row -->
+  <header class="topbar" id="top">
+    <div class="topbar__inner">
+      <a class="brand" href="#top">
+        <span class="brand__name">{t('header.name')}</span>
+        <span class="brand__gharana">{t('header.gharana')}</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <ul class="nav__row">
+          {nav.map(([id, key]) => <li><a href={`#${id}`} data-nav={id}>{t(key)}</a></li>)}
+        </ul>
+      </nav>
+      <div class="lang">
+        <button class="lang__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label={t('lang.choose')}>
+          <Icon name="globe" />
+          <span class="lang__current">{dictionaries[lang]['lang.name']}</span>
+        </button>
+        <ul class="lang__menu" role="menu" hidden>
+          {languages.map((l) => (
+            <li role="none">
+              <a role="menuitem" href={pageFor(l)} lang={l} aria-current={l === lang ? 'true' : undefined}>
+                {dictionaries[l]['lang.name']}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Cover -->
+    <section class="cover">
+      <div class="cover__frame">
+        <div class="cover__text">
+          <p class="eyebrow eyebrow--gold">{t('hero.eyebrow')}</p>
+          <h1 class="cover__name">{t('hero.name')}</h1>
+          <Ornament tone="gold" />
+          <p class="cover__tagline">{t('hero.tagline')}</p>
+          <div class="cover__actions">
+            <a class="btn btn--gold" href="#videos"><Icon name="play" />{t('hero.cta_listen')}</a>
+            <a class="btn btn--ghost" href="#concerts">{t('hero.cta_concerts')}</a>
+          </div>
+        </div>
+        <figure class="cover__photo">
+          <img src={photos.hero} alt={t('hero.photo_alt')} width="900" height="600" fetchpriority="high" referrerpolicy="no-referrer" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- I. Profile -->
+    <section class="section" id="profile">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="section__num">{t('programme.label')} · {roman[0]}</p>
+          <h2>{t('profile.heading')}</h2>
+          <Ornament />
+        </header>
+        <div class="profile">
+          <figure class="profile__photo">
+            {photos.portrait
+              ? <img src={photos.portrait} alt={t('profile.photo_alt')} loading="lazy" referrerpolicy="no-referrer"
+                  onerror={`this.onerror=null;this.src='${site.photos.profile}'`} />
+              : <div class="photo-slot">Portrait from the “All Guruji” album appears here on the live site</div>}
+          </figure>
+          <div class="profile__text prose">
+            <p class="dropcap">{t('profile.p1')}</p>
+            <p>{t('profile.p2')}</p>
+            <p>{t('profile.p3')}</p>
+            <p>{t('profile.p4')}</p>
+          </div>
+        </div>
+        <dl class="facts">
+          {[1, 2, 3].map((n) => (
+            <div class="fact">
+              <dt>{t(`profile.fact${n}_value`)}</dt>
+              <dd>{t(`profile.fact${n}_label`)}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="service">{t('profile.service')}</p>
+        <div class="press">
+          <h3 class="minor-head">{t('press.heading')}</h3>
+          <div class="press__row">
+            <figure><img src="photos/press-the-hindu-2013.jpg" alt={t('press.hindu')} loading="lazy" width="510" height="310" /><figcaption>{t('press.hindu')}</figcaption></figure>
+            <figure><img src="photos/press-new-indian-express-2013.jpg" alt={t('press.nie')} loading="lazy" width="510" height="288" /><figcaption>{t('press.nie')}</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- II. Parampara + awards -->
+    <section class="section section--tint" id="parampara">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="section__num">{t('programme.label')} · {roman[1]}</p>
+          <h2>{t('parampara.heading')}</h2>
+          <p class="section__intro">{t('parampara.intro')}</p>
+          <Ornament />
+        </header>
+        <ol class="lineage">
+          {['guru1', 'guru2', 'guru3', 'self'].map((g, i) => (
+            <li class={`lineage__item ${g === 'self' ? 'lineage__item--self' : ''}`}>
+              <span class="lineage__mark" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{t(`parampara.${g}_name`)}</h3>
+                <p>{t(`parampara.${g}_role`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="honours">
+          <div>
+            <h3 class="minor-head">{t('awards.heading')}</h3>
+            <ul class="awards">
+              {list(t('awards.list')).map((a) => {
+                const [name, by] = a.split('·').map((s) => s.trim());
+                return <li><span class="awards__name">{name}</span>{by && <span class="awards__by">{by}</span>}</li>;
+              })}
+            </ul>
+            <p class="small">{t('awards.note')}</p>
+          </div>
+          <div>
+            <h3 class="minor-head">{t('recordings.heading')}</h3>
+            <ul class="awards awards--plain">
+              {list(t('recordings.list')).map((a) => {
+                const [name, by] = a.split('·').map((s) => s.trim());
+                return <li><span class="awards__name">{name}</span>{by && <span class="awards__by">{by}</span>}</li>;
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- III. Featured + video grid -->
+    <section class="section" id="videos">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="section__num">{t('programme.label')} · {roman[2]}</p>
+          <h2>{t('featured.heading')}</h2>
+          <Ornament />
+        </header>
+        <div class="featured">
+          <div class="featured__player">
+            {preview
+              ? <a class="featured__link" href={site.social.youtube} target="_blank" rel="noopener"><span class="featured__play"><Icon name="play" /></span><span>{t('videos.view_all')} ↗</span></a>
+              : <iframe id="featured-frame" src={featuredSrc} title={t('featured.heading')} loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>}
+          </div>
+          <p class="featured__caption">{t('featured.caption')}</p>
+        </div>
+
+        <header class="section__head section__head--sub">
+          <h2>{t('videos.heading')}</h2>
+          <p class="section__intro">{t('videos.intro')}</p>
+        </header>
+        <div class="filters" role="tablist" id="video-filters" hidden>
+          <button type="button" class="chip is-active" data-cat="all" role="tab" aria-selected="true">{t('videos.filter_all')}</button>
+          {categories.map((c) => <button type="button" class="chip" data-cat={c} role="tab" aria-selected="false" hidden>{catLabels[c]}</button>)}
+        </div>
+        <p class="videos__status" id="video-status">{yt.apiKey ? t('videos.loading') : ''}</p>
+        <ul class="vgrid" id="video-grid"></ul>
+        <div class="videos__more">
+          <button type="button" class="btn btn--outline" id="video-more" hidden>{t('videos.load_more')}</button>
+          <a class="textlink" href={site.social.youtube} target="_blank" rel="noopener">{t('videos.view_all')} ↗</a>
+        </div>
+
+        <div class="gallery" aria-hidden="true" hidden={photos.gallery.length === 0}>
+          {photos.gallery.map((src) => <img src={src} alt="" loading="lazy" referrerpolicy="no-referrer" />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- IV. Concerts -->
+    <section class="section section--tint" id="concerts">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="section__num">{t('programme.label')} · {roman[3]}</p>
+          <h2>{t('concerts.heading')}</h2>
+          <Ornament />
+        </header>
+        <div class="concerts">
+          <div>
+            <h3 class="minor-head">{t('concerts.upcoming')}</h3>
+            <ul class="bill" id="upcoming">
+              {upcoming.map((c) => (
+                <li class={`bill__row ${c.sample ? 'is-sample' : ''}`} data-date={c.date}>
+                  <div class="bill__date">
+                    <span class="bill__day">{fmt(c.date, { day: 'numeric' })}</span>
+                    <span class="bill__month">{fmt(c.date, { month: 'short', year: 'numeric' })}</span>
+                  </div>
+                  <div class="bill__body">
+                    <p class="bill__title">{c.title}{c.sample && <span class="tag">{t('concerts.sample')}</span>}</p>
+                    <p class="bill__meta">{[fmt(c.date, { weekday: 'long' }), c.time, c.venue, c.city].filter(Boolean).join(' · ')}</p>
+                    {c.mapUrl && <a class="textlink" href={c.mapUrl} target="_blank" rel="noopener">{t('concerts.directions')} ↗</a>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p class="small" id="no-upcoming" hidden={upcoming.length > 0}>{t('concerts.none_upcoming')}</p>
+          </div>
+          <div>
+            <h3 class="minor-head">{t('concerts.past')}</h3>
+            <ul class="past" id="past">
+              {past.map((c) => (
+                <li data-date={c.date}>
+                  <span class="past__year">{c.date.slice(0, 4)}</span>
+                  <span class="past__title">{c.title}</span>
+                  <span class="past__meta">{[c.venue, c.city].filter(Boolean).join(', ')}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- V. Donations -->
+    <section class="section donate" id="donate">
+      <div class="wrap donate__inner">
+        <div class="donate__text">
+          <p class="section__num section__num--light">{t('programme.label')} · {roman[4]}</p>
+          <h2>{t('donate.heading')}</h2>
+          <Ornament tone="gold" />
+          <p>{t('donate.text')}</p>
+          <p class="donate__trust">{t('donate.trust')}</p>
+        </div>
+        <div class="donate__card">
+          {site.donation.qrImage
+            ? <img class="donate__qr" src={site.donation.qrImage} alt={t('donate.qr_alt')} width="240" height="240" />
+            : <div class="donate__qr donate__qr--pending" role="img" aria-label={t('donate.pending')}><Icon name="qr" /><span>{t('donate.pending')}</span></div>}
+          <p class="donate__scan">{t('donate.scan')}</p>
+          {site.donation.upiId && <p class="donate__id"><span>{t('donate.upi_id')}</span> <code>{site.donation.upiId}</code></p>}
+          {upiLink && <a class="btn btn--gold donate__pay" href={upiLink}>{t('donate.pay_button')}</a>}
+        </div>
+      </div>
+    </section>
+
+    <!-- VI. Contact -->
+    <section class="section" id="contact">
+      <div class="wrap">
+        <header class="section__head">
+          <p class="section__num">{t('programme.label')} · {roman[5]}</p>
+          <h2>{t('contact.heading')}</h2>
+          <p class="section__intro">{t('contact.intro')}</p>
+          <Ornament />
+        </header>
+        <div class="contact">
+          <form class="form" id="contact-form" data-endpoint={site.contact.formEndpoint} data-mailto={site.contact.email}
+            data-sent={t('contact.sent')} data-error={t('contact.error')}>
+            <label><span>{t('contact.name')}</span><input name="name" required autocomplete="name" /></label>
+            <label><span>{t('contact.email')}</span><input name="email" type="email" required autocomplete="email" /></label>
+            <label><span>{t('contact.phone')}</span><input name="phone" type="tel" autocomplete="tel" /></label>
+            <label><span>{t('contact.message')}</span><textarea name="message" rows="5" required></textarea></label>
+            <button class="btn btn--maroon" type="submit">{t('contact.send')}</button>
+            <p class="form__status" role="status"></p>
+          </form>
+          <aside class="contact__side">
+            <a class="btn btn--whatsapp" href={waLink} target="_blank" rel="noopener"><Icon name="whatsapp" />{t('contact.whatsapp')}</a>
+            <dl class="contact__list">
+              <div><dt>{t('contact.phone_label')}</dt><dd><a href={`tel:+${site.contact.whatsapp}`}>{site.contact.phoneDisplay}</a></dd></div>
+              <div><dt>{t('contact.email_label')}</dt><dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>
+              {site.contact.address && <div><dt>{t('contact.address_label')}</dt><dd>{site.contact.address}</dd></div>}
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- VII. Newsletter -->
+    <section class="newsletter">
+      <div class="wrap newsletter__inner">
+        <div>
+          <h2>{t('newsletter.heading')}</h2>
+          <p>{t('newsletter.text')}</p>
+        </div>
+        <form class="newsletter__form" id="newsletter-form" data-endpoint={site.newsletter.formEndpoint} data-thanks={t("newsletter.thanks")} data-pending={t("newsletter.pending")}>
+          <input type="email" name="email" required placeholder={t('newsletter.placeholder')} aria-label={t('newsletter.placeholder')} />
+          <button class="btn btn--gold" type="submit">{t('newsletter.button')}</button>
+          <p class="form__status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <div>
+        <p class="footer__name">{t('header.name')}</p>
+        <p class="footer__gharana">{t('header.gharana')}</p>
+      </div>
+      <ul class="footer__links">
+        <li><a href={site.social.youtube} target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href={site.social.facebook} target="_blank" rel="noopener">Facebook</a></li>
+        {languages.map((l) => <li><a href={pageFor(l)} lang={l}>{dictionaries[l]['lang.name']}</a></li>)}
+      </ul>
+      <p class="footer__small">{t('footer.rights')} {t('footer.made')}</p>
+    </div>
+  </footer>
+
+  <dialog class="player" id="player">
+    <button type="button" class="player__close" aria-label="Close">×</button>
+    <div class="player__frame"><iframe title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  </dialog>
+
+  <script is:inline type="application/json" id="site-config" set:html={JSON.stringify({
+    playlistId: yt.playlistId,
+    apiKey: yt.apiKey,
+    featuredVideoId: yt.featuredVideoId,
+    pageSize: yt.pageSize,
+    categories: yt.categories,
+    none: t('videos.none'),
+    today,
+  })}></script>
+  <script is:inline src="site.js" defer></script>
+</Base>

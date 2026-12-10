@@ -1,0 +1,19 @@
+{
+  "_readme": "Add concerts here. date: YYYY-MM-DD (or just YYYY for older concerts). Concerts move from Upcoming to Past automatically after their date. Set sample: true only for placeholder rows.",
+  "concerts": [
+    { "date": "2027-01-18", "time": "6:00 PM", "title": "Sample: Evening Khayal Recital", "venue": "Venue to be announced", "city": "Bengaluru", "mapUrl": "", "sample": true },
+    { "date": "2027-02-14", "time": "6:30 PM", "title": "Sample: Devaranama and Bhajan Sandhya", "venue": "Venue to be announced", "city": "Mysuru", "mapUrl": "", "sample": true },
+
+    { "date": "2019", "title": "Doordarshan National Programme", "venue": "Doordarshan", "city": "National telecast" },
+    { "date": "2019", "title": "AIR National Programme of Music", "venue": "All India Radio", "city": "National broadcast" },
+    { "date": "2014", "title": "AIR National Programme of Music", "venue": "All India Radio", "city": "National broadcast" },
+    { "date": "2007", "title": "Sangeetha Festival", "venue": "", "city": "Guwahati" },
+    { "date": "2004", "title": "Rajguru Smrithi, Festival of Music", "venue": "", "city": "" },
+    { "date": "1998", "title": "Sazda Thumri Festival", "venue": "Bharatiya Vidya Bhavan", "city": "Bengaluru" },
+    { "date": "1997", "title": "Shruthi Sangeeth Sabha Sangeethotsava", "venue": "", "city": "Shivamogga" },
+    { "date": "1996", "title": "Guru Shishya Parampara Festival", "venue": "Organised by Sursagar", "city": "" },
+    { "date": "1996", "title": "Dakshinottara", "venue": "Saraswathi Sangeeth Vidyalaya", "city": "" },
+    { "date": "1992", "title": "Jaganmohan Palace", "venue": "", "city": "Mysuru" },
+    { "date": "1989", "title": "Concert tour of the USA (8 weeks)", "venue": "Solo Hindustani concerts and Carnatic–Hindustani jugalbandis", "city": "USA" }
+  ]
+}

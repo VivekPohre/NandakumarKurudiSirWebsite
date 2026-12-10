@@ -1,0 +1,62 @@
+{
+  "_readme": "Site settings. Edit values here; all visible text lives in src/i18n/*.json.",
+
+  "languages": ["en", "kn", "hi"],
+  "defaultLanguage": "en",
+
+  "photos": {
+    "_note": "These photos are linked from the shared Google Photos album 'All Guruji'. For the live site, download each one into public/photos/ and change the value to e.g. 'photos/hero.jpg'.",
+    "hero": "https://lh3.googleusercontent.com/pw/AP1GczPvsytgV6RWYBM62Cu4IzQRnfxERGLSXjaAZONiDDQKvL9THSPCdibK4ZIuUhrtwvw-jD2zOuJ00_8ZaHdpZRTz6RnmNyaBv24Hg_G1AWd4Iqppaq8=w1800",
+    "portrait": "https://lh3.googleusercontent.com/pw/AP1GczMxLgc3wM0-PopHAl3lhd1cfu5XcwYbTHdXrmQ0QR8FU6qToHcsGLondvx4AwTrZ5-fciL-Ul7Ku7K0VyWzpoLnUbfNbVrw9syGCRf4mcE4tu7KZ7A=w900",
+    "profile": "photos/portrait-harmonium.jpg",
+    "gallery": [
+      "https://lh3.googleusercontent.com/pw/AP1GczMax6_x9cEty0LJmAT9M8pGi32BqIM4ZLj3l8SZm8N-DuFNHc_v7z1Jfe-ecKzLvw2A0PBvE9wdkcpgx_9HaFsxP1NmBonXhjuCDrrPXutxeI7yp6g=w900",
+      "https://lh3.googleusercontent.com/pw/AP1GczPfMwB8cb5MjSmGXLJqOVD6vBXHph4f5DhAapQ-S3lbSLxdz8e1Bav9foZoVo2NP9BpjAKZ_cc9c7F1NwTg4t0szJILylU3I_YtekqJ34ZRvKs3Wt8=w900",
+      "https://lh3.googleusercontent.com/pw/AP1GczPtEed-oxHBzMgvK2WMoMQsLdQW328LICc-yR1QpSG451-R9LBc8qBLxgbvu6AALHzV3nEvDAh58KMG1YZ1AscW-AeZRafucubNwdGGPGEyJtIJAhI=w900",
+      "https://lh3.googleusercontent.com/pw/AP1GczMF72mrshEkdSzdYj7SIIfxZ1EUYMMM3dMu9CSqV1zodd5NWwE6N3wHZ-H1_InxM2S1M8HXrtzHTWWVxOxn3KIlwkArBXffD-ORPU_QVrQTG5gpdzU=w900",
+      "https://lh3.googleusercontent.com/pw/AP1GczMEldXg40Rszb1Bf0cftjT_XqvweLGmF7dNDFmRQ1H0U-BeAyM8atoAVEupMxFCC1vXE5ELhBGglIqznkeMRbI30Ra9pqbFv3c4VMu6gypgqv3AEQ0=w900",
+      "https://lh3.googleusercontent.com/pw/AP1GczP85ACdhMzNXfaZEm2vTKuLsaaSyS12EX-0ydO6s7f4YmcDs6G7t6gyM62CLwM92eNyfbZvA38TMkOdIPA5sqwuO26anQ4tu8Au3_ajjZFcbzgRKRg=w900"
+    ]
+  },
+
+  "youtube": {
+    "_note": "apiKey: a YouTube Data API v3 key restricted to your domain (HTTP referrer). Leave empty and the site falls back to the embedded playlist player.",
+    "playlistId": "PL1puqbRjILQkGpvlxJbWpDcVAOYuNiFQu",
+    "apiKey": "",
+    "featuredVideoId": "",
+    "pageSize": 9,
+    "categories": {
+      "khayal": ["raga", "raag", "khayal", "khyal", "bandish", "tarana", "vilambit", "drut", "yaman", "bhimpalas", "malkauns", "darbari", "bageshree", "puriya", "multani", "todi", "bihag", "kedar", "madhu varshini", "rameshwari"],
+      "bhajan": ["bhajan", "abhang", "abhanga", "meera", "kabir", "tulsi", "surdas"],
+      "devaranama": ["devaranama", "dasara", "purandara", "kanaka", "vachana", "pada", "kannada"],
+      "thumri": ["thumri", "dadra", "kajri", "chaiti", "hori", "ghazal", "natya", "bhavageete", "bhavageeta"],
+      "jugalbandi": ["jugalbandi", "jugal", "carnatic"]
+    }
+  },
+
+  "contact": {
+    "_note": "whatsapp: country code + number, digits only. formEndpoint: a free form service such as Web3Forms or Formspree (leave empty to open the visitor's email app instead).",
+    "whatsapp": "919845510833",
+    "phoneDisplay": "+91 98455 10833",
+    "email": "ramuk51@yahoo.co.in",
+    "address": "",
+    "formEndpoint": ""
+  },
+
+  "donation": {
+    "_note": "Put the trust's QR image in public/photos/upi-qr.png and set qrImage to 'photos/upi-qr.png'. Set upiId to the trust's UPI ID (e.g. name@bank).",
+    "payeeName": "Nadabrahma Kurudi Venkannachar Trust",
+    "upiId": "",
+    "qrImage": ""
+  },
+
+  "newsletter": {
+    "_note": "formEndpoint: signup URL from Buttondown, Mailchimp, or a Google Form. Leave empty to show a placeholder.",
+    "formEndpoint": ""
+  },
+
+  "social": {
+    "youtube": "https://www.youtube.com/playlist?list=PL1puqbRjILQkGpvlxJbWpDcVAOYuNiFQu",
+    "facebook": "https://www.facebook.com/nandakurudi/videos"
+  }
+}

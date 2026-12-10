@@ -1,0 +1,214 @@
+// Small client script: language menu, active nav, concert date check,
+// YouTube playlist grid with category filters, contact + newsletter forms.
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  let cfg = {};
+  try { cfg = JSON.parse($('#site-config').textContent); } catch (e) {}
+
+  /* ---------- Language menu ---------- */
+  const langBtn = $('.lang__btn');
+  const langMenu = $('.lang__menu');
+  if (langBtn && langMenu) {
+    const close = () => { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); };
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langMenu.hidden;
+      langMenu.hidden = !open;
+      langBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', (e) => { if (!langMenu.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    // Remember the visitor's choice for next time.
+    $$('a', langMenu).forEach((a) => a.addEventListener('click', () => {
+      try { localStorage.setItem('lang', a.getAttribute('lang')); } catch (e) {}
+    }));
+  }
+
+  /* ---------- Highlight the current section in the nav ---------- */
+  const navLinks = $$('[data-nav]');
+  if ('IntersectionObserver' in window && navLinks.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach((a) => {
+          const on = a.dataset.nav === en.target.id;
+          a.classList.toggle('is-current', on);
+          if (on) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach((a) => { const s = document.getElementById(a.dataset.nav); if (s) io.observe(s); });
+  }
+
+  /* ---------- Concerts: move finished ones to "Past" ---------- */
+  const today = new Date().toISOString().slice(0, 10);
+  const up = $('#upcoming');
+  const past = $('#past');
+  if (up && past) {
+    $$('li', up).forEach((li) => {
+      if (li.dataset.date < today) {
+        if (li.classList.contains('is-sample')) { li.remove(); return; }
+        const row = document.createElement('li');
+        row.dataset.date = li.dataset.date;
+        row.innerHTML = '<span class="past__year"></span><span class="past__title"></span><span class="past__meta"></span>';
+        row.children[0].textContent = li.dataset.date.slice(0, 4);
+        row.children[1].textContent = $('.bill__title', li).firstChild.textContent;
+        past.prepend(row);
+        li.remove();
+      }
+    });
+    if (!$('li', up)) $('#no-upcoming').hidden = false;
+  }
+
+  /* ---------- Video player dialog ---------- */
+  const dlg = $('#player');
+  const dlgFrame = dlg && $('iframe', dlg);
+  const play = (id) => {
+    if (!dlg || typeof dlg.showModal !== 'function') { window.open('https://www.youtube.com/watch?v=' + id, '_blank'); return; }
+    dlgFrame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    dlg.showModal();
+  };
+  if (dlg) {
+    const stop = () => { dlgFrame.src = 'about:blank'; };
+    dlg.addEventListener('close', stop);
+    $('.player__close', dlg).addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  }
+
+  /* ---------- YouTube playlist grid ---------- */
+  const grid = $('#video-grid');
+  const status = $('#video-status');
+  const moreBtn = $('#video-more');
+  const filters = $('#video-filters');
+
+  function categorize(text) {
+    const s = text.toLowerCase();
+    for (const [cat, words] of Object.entries(cfg.categories || {})) {
+      if (words.some((w) => s.includes(w))) return cat;
+    }
+    return 'other';
+  }
+
+  function embedFallback() {
+    // No API key yet (or the API failed): the featured player above already
+    // plays the whole playlist, so just leave the link to YouTube.
+    grid.hidden = true;
+    if (status) status.textContent = '';
+  }
+
+  async function loadPlaylist() {
+    const items = [];
+    let pageToken = '';
+    do {
+      const url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50' +
+        '&playlistId=' + encodeURIComponent(cfg.playlistId) + '&key=' + encodeURIComponent(cfg.apiKey) +
+        (pageToken ? '&pageToken=' + pageToken : '');
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('YouTube API ' + res.status);
+      const data = await res.json();
+      data.items.forEach((it) => {
+        const sn = it.snippet;
+        if (!sn || !sn.resourceId || /^(private|deleted) video$/i.test(sn.title)) return;
+        const th = sn.thumbnails || {};
+        items.push({
+          id: sn.resourceId.videoId,
+          title: sn.title,
+          thumb: (th.high || th.medium || th.default || {}).url,
+          cat: categorize(sn.title + ' ' + (sn.description || '')),
+        });
+      });
+      pageToken = data.nextPageToken || '';
+    } while (pageToken);
+    return items;
+  }
+
+  function renderGrid(items) {
+    const labels = Object.fromEntries($$('.chip', filters).map((b) => [b.dataset.cat, b.textContent]));
+    let active = 'all';
+    let shown = cfg.pageSize || 9;
+
+    const draw = () => {
+      const list = items.filter((v) => active === 'all' || v.cat === active);
+      grid.innerHTML = '';
+      list.slice(0, shown).forEach((v) => {
+        const li = document.createElement('li');
+        li.className = 'vcard';
+        li.innerHTML = '<button type="button"><span class="vcard__thumb"><img loading="lazy" alt=""><span class="vcard__play">▶</span></span>' +
+          '<span class="vcard__cat"></span><span class="vcard__title"></span></button>';
+        $('img', li).src = v.thumb;
+        $('.vcard__cat', li).textContent = labels[v.cat] || '';
+        $('.vcard__title', li).textContent = v.title;
+        $('button', li).addEventListener('click', () => play(v.id));
+        grid.appendChild(li);
+      });
+      status.textContent = list.length ? '' : cfg.none;
+      moreBtn.hidden = list.length <= shown;
+    };
+
+    // Only show filter chips for categories that have videos.
+    const present = new Set(items.map((v) => v.cat));
+    $$('.chip', filters).forEach((b) => {
+      if (b.dataset.cat !== 'all') b.hidden = !present.has(b.dataset.cat);
+      b.addEventListener('click', () => {
+        active = b.dataset.cat;
+        shown = cfg.pageSize || 9;
+        $$('.chip', filters).forEach((x) => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
+        draw();
+      });
+    });
+    filters.hidden = present.size < 2;
+    moreBtn.addEventListener('click', () => { shown += cfg.pageSize || 9; draw(); });
+    draw();
+
+    // Featured video: the configured one, otherwise the newest in the playlist.
+    if (!cfg.featuredVideoId && items[0]) {
+      $('#featured-frame').src = 'https://www.youtube-nocookie.com/embed/' + items[0].id + '?rel=0';
+    }
+  }
+
+  if (grid) {
+    if (!cfg.apiKey) embedFallback();
+    else loadPlaylist().then(renderGrid).catch(embedFallback);
+  }
+
+  /* ---------- Contact form ---------- */
+  const cform = $('#contact-form');
+  if (cform) {
+    cform.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = $('.form__status', cform);
+      const fd = new FormData(cform);
+      const endpoint = cform.dataset.endpoint;
+      if (!endpoint) {
+        // No form service yet: open the visitor's email app with the message filled in.
+        const body = `${fd.get('message')}\n\n${fd.get('name')}\n${fd.get('email')}\n${fd.get('phone') || ''}`;
+        location.href = `mailto:${cform.dataset.mailto}?subject=${encodeURIComponent('Website enquiry: ' + fd.get('name'))}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        cform.reset();
+        out.textContent = cform.dataset.sent;
+      } catch (err) { out.textContent = cform.dataset.error; }
+    });
+  }
+
+  /* ---------- Newsletter ---------- */
+  const nform = $('#newsletter-form');
+  if (nform) {
+    nform.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = $('.form__status', nform);
+      const endpoint = nform.dataset.endpoint;
+      if (!endpoint) { out.textContent = nform.dataset.pending; return; }
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(nform), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        nform.reset();
+        out.textContent = nform.dataset.thanks;
+      } catch (err) { out.textContent = '⚠'; }
+    });
+  }
+})();
