@@ -6,7 +6,7 @@
 
   "photos": {
     "_note": "These photos are linked from the shared Google Photos album 'All Guruji'. For the live site, download each one into public/photos/ and change the value to e.g. 'photos/hero.jpg'.",
-    "hero": "https://lh3.googleusercontent.com/pw/AP1GczPvsytgV6RWYBM62Cu4IzQRnfxERGLSXjaAZONiDDQKvL9THSPCdibK4ZIuUhrtwvw-jD2zOuJ00_8ZaHdpZRTz6RnmNyaBv24Hg_G1AWd4Iqppaq8=w1800",
+    "hero": "photos/Sir_Hero.jpeg",
     "portrait": "photos/Sir_Profile.jpeg",
     "profile": "photos/Sir_Hero.jpeg",
     "gallery": [
