@@ -360,6 +360,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
   <script is:inline type="application/json" id="site-config" set:html={JSON.stringify({
     playlistId: yt.playlistId,
+    morePlaylists: yt.morePlaylists || [],
     apiKey: yt.apiKey,
     featuredVideoId: yt.featuredVideoId,
     pageSize: yt.pageSize,

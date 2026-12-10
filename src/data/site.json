@@ -22,6 +22,8 @@
   "youtube": {
     "_note": "apiKey: a YouTube Data API v3 key restricted to your domain (HTTP referrer). Leave empty and the site falls back to the embedded playlist player.",
     "playlistId": "PL1puqbRjILQkGpvlxJbWpDcVAOYuNiFQu",
+    "_morePlaylists": "Extra playlist IDs (the part after list= in the link). Their videos join the grid and filters.",
+    "morePlaylists": ["PLCX4H98X3DPs"],
     "apiKey": "",
     "featuredVideoId": "",
     "pageSize": 9,

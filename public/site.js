@@ -90,19 +90,39 @@
     return 'other';
   }
 
+  const playlistIds = [cfg.playlistId].concat(cfg.morePlaylists || []).filter(Boolean);
+
   function embedFallback() {
-    // No API key yet (or the API failed): the featured player above already
-    // plays the whole playlist, so just leave the link to YouTube.
-    grid.hidden = true;
+    // No API key yet (or the API failed): the featured player above plays the
+    // first playlist; any extra playlists get their own embedded player here.
+    const extra = playlistIds.slice(1);
     if (status) status.textContent = '';
+    if (!extra.length) { grid.hidden = true; return; }
+    grid.innerHTML = '';
+    grid.classList.add('vgrid--embed');
+    extra.forEach((id) => {
+      const li = document.createElement('li');
+      li.className = 'featured__player';
+      li.style.marginBottom = '24px';
+      const f = document.createElement('iframe');
+      f.loading = 'lazy';
+      f.allowFullscreen = true;
+      f.title = 'Playlist';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(id) + '&rel=0';
+      li.appendChild(f);
+      grid.appendChild(li);
+    });
   }
 
-  async function loadPlaylist() {
+  async function loadPlaylists() {
     const items = [];
+    const seen = new Set();
+    for (const listId of playlistIds) {
     let pageToken = '';
     do {
       const url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50' +
-        '&playlistId=' + encodeURIComponent(cfg.playlistId) + '&key=' + encodeURIComponent(cfg.apiKey) +
+        '&playlistId=' + encodeURIComponent(listId) + '&key=' + encodeURIComponent(cfg.apiKey) +
         (pageToken ? '&pageToken=' + pageToken : '');
       const res = await fetch(url);
       if (!res.ok) throw new Error('YouTube API ' + res.status);
@@ -110,6 +130,8 @@
       data.items.forEach((it) => {
         const sn = it.snippet;
         if (!sn || !sn.resourceId || /^(private|deleted) video$/i.test(sn.title)) return;
+        if (seen.has(sn.resourceId.videoId)) return;
+        seen.add(sn.resourceId.videoId);
         const th = sn.thumbnails || {};
         items.push({
           id: sn.resourceId.videoId,
@@ -120,6 +142,7 @@
       });
       pageToken = data.nextPageToken || '';
     } while (pageToken);
+    }
     return items;
   }
 
@@ -169,7 +192,7 @@
 
   if (grid) {
     if (!cfg.apiKey) embedFallback();
-    else loadPlaylist().then(renderGrid).catch(embedFallback);
+    else loadPlaylists().then(renderGrid).catch(embedFallback);
   }
 
   /* ---------- Contact form ---------- */
