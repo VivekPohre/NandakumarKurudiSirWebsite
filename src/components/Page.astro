@@ -306,17 +306,23 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
         </header>
         <div class="contact">
           <form class="form" id="contact-form" data-endpoint={site.contact.formEndpoint} data-mailto={site.contact.email}
+            data-whatsapp={site.contact.whatsapp} data-wa-greeting={t('contact.whatsapp_text')} data-email-needed={t('contact.email_needed')}
+            data-label-name={t('contact.name')} data-label-email={t('contact.email_label')} data-label-phone={t('contact.phone_label')}
             data-sent={t('contact.sent')} data-error={t('contact.error')}>
             <label><span>{t('contact.name')}</span><input name="name" required autocomplete="name" /></label>
-            <label><span>{t('contact.email')}</span><input name="email" type="email" required autocomplete="email" /></label>
+            <label><span>{t('contact.email')}</span><input name="email" type="email" autocomplete="email" /></label>
             <label><span>{t('contact.phone')}</span><input name="phone" type="tel" autocomplete="tel" /></label>
             <label><span>{t('contact.message')}</span><textarea name="message" rows="5" required></textarea></label>
-            <button class="btn btn--maroon" type="submit">{t('contact.send')}</button>
+            <p class="form__choose">{t('contact.choose')}</p>
+            <div class="form__actions">
+              <button class="btn btn--whatsapp" type="submit" name="via" value="whatsapp"><Icon name="whatsapp" />{t('contact.send_whatsapp')}</button>
+              <button class="btn btn--maroon" type="submit" name="via" value="email"><Icon name="mail" />{t('contact.send_email')}</button>
+            </div>
             <p class="form__status" role="status"></p>
           </form>
           <aside class="contact__side">
-            <a class="btn btn--whatsapp" href={waLink} target="_blank" rel="noopener"><Icon name="whatsapp" />{t('contact.whatsapp')}</a>
             <dl class="contact__list">
+              <div><dt>WhatsApp</dt><dd><a href={waLink} target="_blank" rel="noopener">{site.contact.phoneDisplay}</a></dd></div>
               <div><dt>{t('contact.phone_label')}</dt><dd><a href={`tel:+${site.contact.whatsapp}`}>{site.contact.phoneDisplay}</a></dd></div>
               <div><dt>{t('contact.email_label')}</dt><dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>
               {site.contact.address && <div><dt>{t('contact.address_label')}</dt><dd>{site.contact.address}</dd></div>}

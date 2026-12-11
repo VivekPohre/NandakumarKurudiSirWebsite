@@ -279,7 +279,9 @@ const { lang, title, description } = Astro.props;
   .form label { display: grid; gap: 6px; font-size: 0.9rem; color: var(--muted); }
   .form input, .form textarea, .newsletter input { font: inherit; font-size: 1rem; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; width: 100%; }
   .form input:focus, .form textarea:focus, .newsletter input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
-  .form .btn { justify-self: start; }
+  .form__choose { margin: 4px 0 -6px; font-size: 0.9rem; color: var(--muted); }
+  .form__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .form__actions .btn { flex: 1 1 200px; width: auto; }
   .form__status { margin: 0; font-size: 0.92rem; color: var(--maroon); min-height: 1.4em; }
   .contact__side { display: grid; gap: 24px; align-content: start; }
   .contact__list { margin: 0; display: grid; gap: 16px; }

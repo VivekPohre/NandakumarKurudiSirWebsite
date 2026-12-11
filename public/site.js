@@ -240,26 +240,53 @@
     else loadPlaylists().then(renderGrid).catch(embedFallback);
   }
 
-  /* ---------- Contact form ---------- */
+  /* ---------- Contact form: send by WhatsApp or by email ---------- */
   const cform = $('#contact-form');
   if (cform) {
+    const emailInput = cform.elements.email;
+    emailInput.addEventListener('input', () => emailInput.setCustomValidity(''));
     cform.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const via = (e.submitter && e.submitter.value) || 'email';
       const out = $('.form__status', cform);
       const fd = new FormData(cform);
-      const endpoint = cform.dataset.endpoint;
-      if (!endpoint) {
+      const d = cform.dataset;
+      const name = (fd.get('name') || '').trim();
+      const email = (fd.get('email') || '').trim();
+      const phone = (fd.get('phone') || '').trim();
+      const message = (fd.get('message') || '').trim();
+      out.textContent = '';
+
+      if (via === 'whatsapp') {
+        // Opens WhatsApp with the typed message ready to send to Guruji's number.
+        const lines = [d.waGreeting, '', message, '', '— ' + name];
+        if (phone) lines.push(d.labelPhone + ': ' + phone);
+        if (email) lines.push(d.labelEmail + ': ' + email);
+        const url = 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(lines.join('\n'));
+        const win = window.open(url, '_blank');
+        if (win) win.opener = null; else location.href = url;
+        return;
+      }
+
+      // Email needs an address to reply to.
+      if (!email) {
+        emailInput.setCustomValidity(d.emailNeeded);
+        emailInput.reportValidity();
+        return;
+      }
+      if (!d.endpoint) {
         // No form service yet: open the visitor's email app with the message filled in.
-        const body = `${fd.get('message')}\n\n${fd.get('name')}\n${fd.get('email')}\n${fd.get('phone') || ''}`;
-        location.href = `mailto:${cform.dataset.mailto}?subject=${encodeURIComponent('Website enquiry: ' + fd.get('name'))}&body=${encodeURIComponent(body)}`;
+        const body = message + '\n\n' + name + '\n' + email + (phone ? '\n' + phone : '');
+        location.href = 'mailto:' + d.mailto + '?subject=' + encodeURIComponent('Website enquiry: ' + name) + '&body=' + encodeURIComponent(body);
         return;
       }
       try {
-        const res = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        fd.delete('via');
+        const res = await fetch(d.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error();
         cform.reset();
-        out.textContent = cform.dataset.sent;
-      } catch (err) { out.textContent = cform.dataset.error; }
+        out.textContent = d.sent;
+      } catch (err) { out.textContent = d.error; }
     });
   }
 
