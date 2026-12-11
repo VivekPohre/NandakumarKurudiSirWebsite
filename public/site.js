@@ -25,6 +25,51 @@
     }));
   }
 
+  /* ---------- Mobile nav: three-dots menu for links cut off the row ---------- */
+  const navEl = $('.nav');
+  const navRow = $('.nav__row');
+  const navMore = $('.nav__more');
+  const navMenu = $('.nav__menu');
+  if (navEl && navRow && navMore && navMenu) {
+    const closeMore = () => { navMenu.hidden = true; navMore.setAttribute('aria-expanded', 'false'); };
+    const cutOff = () => {
+      const rowBox = navRow.getBoundingClientRect();
+      const edge = rowBox.right - 52;
+      return $$('a', navRow).filter((a) => { const r = a.getBoundingClientRect(); return r.right > edge + 1 || r.left < rowBox.left - 1; });
+    };
+    const update = () => {
+      const overflow = navRow.scrollWidth > navRow.clientWidth + 1;
+      navEl.classList.toggle('has-more', overflow);
+      navMore.hidden = !overflow || cutOff().length === 0;
+      if (navMore.hidden) closeMore();
+    };
+    navMore.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!navMenu.hidden) { closeMore(); return; }
+      navMenu.replaceChildren();
+      cutOff().forEach((a) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'none');
+        const link = document.createElement('a');
+        link.setAttribute('role', 'menuitem');
+        link.href = a.getAttribute('href');
+        link.textContent = a.textContent;
+        if (a.classList.contains('is-current')) link.classList.add('is-current');
+        link.addEventListener('click', closeMore);
+        li.appendChild(link);
+        navMenu.appendChild(li);
+      });
+      navMenu.hidden = false;
+      navMore.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', (e) => { if (!navMenu.contains(e.target)) closeMore(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+    navRow.addEventListener('scroll', () => { closeMore(); update(); }, { passive: true });
+    window.addEventListener('resize', update);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+    update();
+  }
+
   /* ---------- Highlight the current section in the nav ---------- */
   const navLinks = $$('[data-nav]');
   if ('IntersectionObserver' in window && navLinks.length) {
