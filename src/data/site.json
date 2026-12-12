@@ -47,9 +47,9 @@
 
   "donation": {
     "_note": "Put the trust's QR image in public/photos/upi-qr.png and set qrImage to 'photos/upi-qr.png'. Set upiId to the trust's UPI ID (e.g. name@bank).",
-    "payeeName": "Nadabrahma Kurudi Venkannachar Trust",
-    "upiId": "",
-    "qrImage": ""
+    "payeeName": "NANDA KUMAR K V",
+    "upiId": "9845510833@ybl",
+    "qrImage": "photos/upi-qr.png"
   },
 
   "newsletter": {

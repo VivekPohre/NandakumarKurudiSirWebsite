@@ -269,6 +269,7 @@ const { lang, title, description } = Astro.props;
   .donate__trust { font-family: var(--display); font-size: 1.3rem; color: var(--gold-bright); }
   .donate__card { background: var(--paper); color: var(--ink); padding: 28px; text-align: center; border: 1px solid var(--gold-bright); outline: 1px solid rgba(212,171,90,.4); outline-offset: 6px; max-width: 360px; justify-self: center; width: 100%; }
   .donate__qr { width: 240px; height: 240px; margin: 0 auto; }
+  img.donate__qr { height: auto; aspect-ratio: 600 / 635; object-fit: contain; background: #fff; }
   .donate__qr--pending { display: grid; place-items: center; align-content: center; gap: 12px; border: 2px dashed var(--gold); color: var(--muted); font-size: 0.9rem; padding: 20px; }
   .donate__qr--pending .icon { width: 64px; height: 64px; color: var(--gold); }
   .donate__scan { margin: 16px 0 6px; font-weight: 600; color: var(--maroon-ink); }
