@@ -9,6 +9,8 @@ import { useT, list, languages, dictionaries, pageFor } from '../i18n/index.js';
 const { lang } = Astro.props;
 const t = useT(lang);
 
+// Set donation.enabled to true in src/data/site.json to show the donation section again.
+const showDonate = site.donation.enabled !== false;
 const nav = [
   ['profile', 'nav.profile'],
   ['parampara', 'nav.parampara'],
@@ -16,7 +18,7 @@ const nav = [
   ['concerts', 'nav.concerts'],
   ['donate', 'nav.donate'],
   ['contact', 'nav.contact'],
-];
+].filter(([id]) => id !== 'donate' || showDonate);
 
 // Concerts: split at build time; a small script re-checks in the browser so
 // an old build never shows a finished concert as upcoming.
@@ -274,8 +276,8 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
       </div>
     </section>
 
-    <!-- V. Donations -->
-    <section class="section donate" id="donate">
+    <!-- V. Donations (hidden while donation.enabled is false) -->
+    {showDonate && <section class="section donate" id="donate">
       <div class="wrap donate__inner">
         <div class="donate__text">
           <p class="section__num section__num--light">{t('programme.label')} · {roman[4]}</p>
@@ -294,13 +296,13 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
           {upiLink && <a class="btn btn--gold donate__pay" href={upiLink}>{t('donate.pay_button')}</a>}
         </div>
       </div>
-    </section>
+    </section>}
 
     <!-- VI. Contact -->
     <section class="section" id="contact">
       <div class="wrap">
         <header class="section__head">
-          <p class="section__num">{t('programme.label')} · {roman[5]}</p>
+          <p class="section__num">{t('programme.label')} · {roman[showDonate ? 5 : 4]}</p>
           <h2>{t('contact.heading')}</h2>
           <p class="section__intro">{t('contact.intro')}</p>
           <Ornament />
