@@ -289,6 +289,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
             ? <img class="donate__qr" src={site.donation.qrImage} alt={t('donate.qr_alt')} width="240" height="254" />
             : <div class="donate__qr donate__qr--pending" role="img" aria-label={t('donate.pending')}><Icon name="qr" /><span>{t('donate.pending')}</span></div>}
           <p class="donate__scan">{t('donate.scan')}</p>
+          <p class="donate__note">{t('donate.on_behalf')}</p>
           {site.donation.upiId && <p class="donate__id"><span>{t('donate.upi_id')}</span> <code>{site.donation.upiId}</code></p>}
           {upiLink && <a class="btn btn--gold donate__pay" href={upiLink}>{t('donate.pay_button')}</a>}
         </div>
