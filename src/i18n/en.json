@@ -77,6 +77,9 @@
   "videos.load_more": "Show more",
   "videos.loading": "Loading recordings…",
   "videos.none": "No recordings in this category yet.",
+  "videos.list1_title": "Concert Recordings",
+  "videos.list2_title": "Private Recordings",
+  "videos.open_playlist": "Open this playlist on YouTube",
   "videos.view_all": "Open the full playlist on YouTube",
 
   "concerts.heading": "Concert Calendar",

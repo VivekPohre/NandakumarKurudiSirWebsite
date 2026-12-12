@@ -138,24 +138,52 @@
   const playlistIds = [cfg.playlistId].concat(cfg.morePlaylists || []).filter(Boolean);
 
   function embedFallback() {
-    // No API key yet (or the API failed): the featured player above plays the
-    // first playlist; any extra playlists get their own embedded player here.
-    const extra = playlistIds.slice(1);
+    // No API key yet (or the API failed). The featured player above plays the
+    // first playlist; label it, and give every extra playlist its own titled
+    // player with a link to it on YouTube.
+    const titles = cfg.listTitles || [];
+    const ytLink = (id) => 'https://www.youtube.com/playlist?list=' + encodeURIComponent(id);
+    const linkTo = (id) => {
+      const a = document.createElement('a');
+      a.className = 'textlink playlist__link';
+      a.href = ytLink(id);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = cfg.openPlaylist + ' ↗';
+      return a;
+    };
     if (status) status.textContent = '';
+
+    const caption = $('.featured__caption');
+    if (caption && !cfg.featuredVideoId && playlistIds[0]) {
+      caption.replaceChildren();
+      const name = document.createElement('span');
+      name.className = 'playlist__name';
+      name.textContent = titles[0] || '';
+      caption.append(name, document.createElement('br'), linkTo(playlistIds[0]));
+    }
+
+    const extra = playlistIds.slice(1);
     if (!extra.length) { grid.hidden = true; return; }
-    grid.innerHTML = '';
+    const more = $('#videos-more');
+    if (more) { const l = $('a', more); if (l) l.hidden = true; }
+    grid.replaceChildren();
     grid.classList.add('vgrid--embed');
-    extra.forEach((id) => {
+    extra.forEach((id, i) => {
       const li = document.createElement('li');
-      li.className = 'featured__player';
-      li.style.marginBottom = '24px';
+      const h = document.createElement('h3');
+      h.className = 'playlist__title';
+      h.textContent = titles[i + 1] || ('Playlist ' + (i + 2));
+      const box = document.createElement('div');
+      box.className = 'featured__player';
       const f = document.createElement('iframe');
       f.loading = 'lazy';
       f.allowFullscreen = true;
-      f.title = 'Playlist';
+      f.title = h.textContent;
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       f.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=' + encodeURIComponent(id) + '&rel=0';
-      li.appendChild(f);
+      box.appendChild(f);
+      li.append(h, box, linkTo(id));
       grid.appendChild(li);
     });
   }

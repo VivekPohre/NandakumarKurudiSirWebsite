@@ -219,7 +219,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
         </div>
         <p class="videos__status" id="video-status">{yt.apiKey ? t('videos.loading') : ''}</p>
         <ul class="vgrid" id="video-grid"></ul>
-        <div class="videos__more">
+        <div class="videos__more" id="videos-more">
           <button type="button" class="btn btn--outline" id="video-more" hidden>{t('videos.load_more')}</button>
           <a class="textlink" href={site.social.youtube} target="_blank" rel="noopener">{t('videos.view_all')} ↗</a>
         </div>
@@ -371,6 +371,8 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   <script is:inline type="application/json" id="site-config" set:html={JSON.stringify({
     playlistId: yt.playlistId,
     morePlaylists: yt.morePlaylists || [],
+    listTitles: [t('videos.list1_title'), t('videos.list2_title')],
+    openPlaylist: t('videos.open_playlist'),
     apiKey: yt.apiKey,
     featuredVideoId: yt.featuredVideoId,
     pageSize: yt.pageSize,
