@@ -196,6 +196,12 @@ const { lang, title, description } = Astro.props;
   .lineage__item p { margin: 2px 0 0; color: var(--muted); }
   .lineage__item--self .lineage__mark { background: var(--maroon); color: var(--gold-bright); border-color: var(--maroon); }
   .lineage__item--self h3 { color: var(--maroon); }
+  .samiti { max-width: 760px; margin: 0 auto 72px; padding: 32px clamp(20px, 4vw, 40px); background: var(--paper); border: 1px solid var(--gold); outline: 1px solid rgba(184, 135, 58, 0.35); outline-offset: 5px; text-align: center; }
+  .samiti h3 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin-bottom: 12px; }
+  .samiti__lead { margin: 0 0 18px; }
+  .samiti__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; text-align: left; }
+  .samiti__list li { display: grid; grid-template-columns: 14px 1fr; column-gap: 12px; }
+  .samiti__list li::before { content: '◆'; color: var(--gold); font-size: 0.6rem; padding-top: 0.6em; }
   .honours { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 64px); }
   .awards { list-style: none; margin: 0 0 16px; padding: 0; }
   .awards li { display: grid; grid-template-columns: 14px 1fr; column-gap: 12px; padding: 9px 0; border-bottom: 1px dotted var(--line); }
