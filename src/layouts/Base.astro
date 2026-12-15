@@ -1,5 +1,55 @@
 ---
+import site from '../data/site.json';
+import en from '../i18n/en.json';
+
 const { lang, title, description } = Astro.props;
+
+// Absolute addresses for search engines. Cloudflare serves the pages at /, /kn and /hi.
+const origin = Astro.site ? Astro.site.origin : 'https://nandakumarkurudi.com';
+const urlFor = (l) => (l === 'en' ? `${origin}/` : `${origin}/${l}`);
+const canonical = urlFor(lang);
+const ogLocale = { en: 'en_IN', kn: 'kn_IN', hi: 'hi_IN' };
+const shareImage = `${origin}/photos/Sir_Profile.jpeg`;
+
+// Structured data: tells Google who the site is about (shown in knowledge panels and rich results).
+const sameAs = Object.values(site.social ?? {}).filter(Boolean).map((u) => u.replace(/\/videos\/?$/, ''));
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${origin}/#person`,
+      name: en['hero.name'],
+      alternateName: ['Pt. Nandakumar Kurudi', 'Nandakumar Kurudi', 'Nanda Kumar Kurudi', 'ನಂದಕುಮಾರ್ ಕುರುಡಿ', 'नंदकुमार कुरुडी'],
+      jobTitle: 'Hindustani Classical Vocalist',
+      description: en['meta.description'],
+      url: `${origin}/`,
+      image: shareImage,
+      email: site.contact.email ? `mailto:${site.contact.email}` : undefined,
+      homeLocation: { '@type': 'Place', name: 'Bengaluru, Karnataka, India' },
+      knowsAbout: ['Hindustani classical music', 'Agra Gharana', 'Khayal', 'Thumri', 'Bhajan', 'Devaranama', 'Carnatic music'],
+      sameAs,
+    },
+    {
+      '@type': 'MusicGroup',
+      '@id': `${origin}/#artist`,
+      name: en['hero.name'],
+      genre: ['Hindustani classical music', 'Indian classical music'],
+      url: `${origin}/`,
+      image: shareImage,
+      member: { '@id': `${origin}/#person` },
+      sameAs,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${origin}/#website`,
+      name: en['header.name'],
+      url: `${origin}/`,
+      inLanguage: ['en', 'kn', 'hi'],
+      about: { '@id': `${origin}/#person` },
+    },
+  ],
+};
 ---
 <!doctype html>
 <html lang={lang}>
@@ -8,12 +58,28 @@ const { lang, title, description } = Astro.props;
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="en" href={urlFor('en')} />
+  <link rel="alternate" hreflang="kn" href={urlFor('kn')} />
+  <link rel="alternate" hreflang="hi" href={urlFor('hi')} />
+  <link rel="alternate" hreflang="x-default" href={urlFor('en')} />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:site_name" content={en['header.name']} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={shareImage} />
+  <meta property="og:image:width" content="1080" />
+  <meta property="og:image:height" content="1080" />
+  <meta property="og:locale" content={ogLocale[lang] ?? 'en_IN'} />
+  {Object.entries(ogLocale).filter(([l]) => l !== lang).map(([, loc]) => <meta property="og:locale:alternate" content={loc} />)}
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={shareImage} />
   <meta name="theme-color" content="#5c0f1e" />
-  <link rel="alternate" hreflang="en" href="index.html" />
-  <link rel="alternate" hreflang="kn" href="kn.html" />
-  <link rel="alternate" hreflang="hi" href="hi.html" />
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%235c0f1e'/%3E%3Cpath d='M16 6l7 10-7 10-7-10z' fill='none' stroke='%23d4ab5a' stroke-width='2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
