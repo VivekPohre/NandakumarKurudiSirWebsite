@@ -2,5 +2,8 @@
 {
   "name": "nandakumarkurudisirwebsite",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // Needed for the pull-request preview builds (`wrangler preview`). Empty means
+  // previews use the same settings as the live site.
+  "previews": {}
 }
