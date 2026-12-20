@@ -1,7 +1,7 @@
 {
-  "_readme": "Add concerts here. date: YYYY-MM-DD (or just YYYY for older concerts). Concerts move from Upcoming to Past automatically after their date. Set sample: true only for placeholder rows.",
+  "_readme": "Add concerts here. date: YYYY-MM-DD (or just YYYY for older concerts). Concerts move from Upcoming to Past automatically after their date. Set sample: true only for placeholder rows. Optional key: a concert with \"key\": \"abc\" reads its title, note, time, venue and city from concerts.abc.title etc. in en.json, kn.json and hi.json (falling back to the English text here).",
   "concerts": [
-    { "date": "Yet to confirm", "time": "4:00 PM", "title": "Bhakta Katha Gayana", "venue": "Ramā Devi Mandir, Malleshwaram", "city": "Bengaluru", "mapUrl":"https://maps.app.goo.gl/Wv5ZsvVzChzHSjqc9", "sample": false },
+    { "date": "2027-01-10", "key": "bhaktakatha_2027", "time": "4:30 PM – 6:00 PM", "title": "Bhakta Katha Gayana", "venue": "Ramā Devi Mandir, Malleshwaram", "city": "Bengaluru", "mapUrl":"https://maps.app.goo.gl/Wv5ZsvVzChzHSjqc9", "sample": false },
     { "date": "2027-02-07", "time": "10:00 AM", "title": "Purandara Aradhana Festival", "venue": "Purandara Aradhanotsava at Mulabagil District", "city": "Kolar", "mapUrl": "https://maps.app.goo.gl/3dXkEdSVPc2Hictu7", "sample": false },
 
     { "date": "2019", "title": "Doordarshan National Programme", "venue": "Doordarshan", "city": "National telecast" },

@@ -28,6 +28,13 @@ const upcoming = all.filter((c) => c.date.length === 10 && c.date >= today).sort
 const past = all.filter((c) => !(c.date.length === 10 && c.date >= today)).sort((a, b) => b.date.localeCompare(a.date));
 
 const locale = { en: 'en-IN', kn: 'kn-IN', hi: 'hi-IN' }[lang];
+// A concert with a "key" reads its text from the language files
+// (concerts.<key>.title, .note, .time, .venue, .city), else from concerts.json.
+const ct = (c, field) => {
+  const k = `concerts.${c.key}.${field}`;
+  const v = c.key ? t(k) : undefined;
+  return v && v !== k ? v : c[field];
+};
 const fmt = (d, opts) => new Intl.DateTimeFormat(locale, { ...opts, timeZone: 'Asia/Kolkata' }).format(new Date(d + 'T12:00:00+05:30'));
 
 const yt = site.youtube;
@@ -260,8 +267,9 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
                     <span class="bill__month">{fmt(c.date, { month: 'short', year: 'numeric' })}</span>
                   </div>
                   <div class="bill__body">
-                    <p class="bill__title">{c.title}{c.sample && <span class="tag">{t('concerts.sample')}</span>}</p>
-                    <p class="bill__meta">{[fmt(c.date, { weekday: 'long' }), c.time, c.venue, c.city].filter(Boolean).join(' · ')}</p>
+                    <p class="bill__title">{ct(c, 'title')}{c.sample && <span class="tag">{t('concerts.sample')}</span>}</p>
+                    {ct(c, 'note') && <p class="bill__note">{ct(c, 'note')}</p>}
+                    <p class="bill__meta">{[fmt(c.date, { weekday: 'long' }), ct(c, 'time'), ct(c, 'venue'), ct(c, 'city')].filter(Boolean).join(' · ')}</p>
                     {c.mapUrl && <a class="textlink" href={c.mapUrl} target="_blank" rel="noopener">{t('concerts.directions')} ↗</a>}
                   </div>
                 </li>
@@ -275,8 +283,8 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
               {past.map((c) => (
                 <li data-date={c.date}>
                   <span class="past__year">{c.date.slice(0, 4)}</span>
-                  <span class="past__title">{c.title}</span>
-                  <span class="past__meta">{[c.venue, c.city].filter(Boolean).join(', ')}</span>
+                  <span class="past__title">{ct(c, 'title')}</span>
+                  <span class="past__meta">{[ct(c, 'venue'), ct(c, 'city')].filter(Boolean).join(', ')}</span>
                 </li>
               ))}
             </ul>
