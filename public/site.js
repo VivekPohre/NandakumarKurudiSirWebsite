@@ -121,6 +121,63 @@
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   }
 
+  /* ---------- Featured player: a random video from the main playlist ---------- */
+  // Without this, the embedded playlist always opens on its first video. Once
+  // the featured section comes near the screen, load YouTube's player API,
+  // read the playlist's video list, and cue a random one (nothing autoplays).
+  // If the API can't load, the plain playlist embed stays as it was.
+  const featuredFrame = $('#featured-frame');
+  const featuredList = cfg.playlistId;
+  if (featuredFrame && featuredList && !cfg.featuredVideoId) {
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prev === 'function') prev();
+        const holder = document.createElement('div');
+        featuredFrame.replaceWith(holder);
+        let picked = false;
+        const pick = (p) => {
+          if (picked) return;
+          const ids = p.getPlaylist && p.getPlaylist();
+          if (!ids || !ids.length) return;
+          picked = true;
+          if (ids.length < 2) return;
+          p.cuePlaylist({ listType: 'playlist', list: featuredList, index: Math.floor(Math.random() * ids.length) });
+        };
+        const player = new YT.Player(holder, {
+          host: 'https://www.youtube-nocookie.com',
+          width: '100%',
+          height: '100%',
+          playerVars: { listType: 'playlist', list: featuredList, rel: 0, playsinline: 1 },
+          events: {
+            onReady: (e) => pick(e.target),
+            // The video list is sometimes only known once the playlist is cued.
+            onStateChange: (e) => { if (e.data === 5) pick(e.target); },
+          },
+        });
+        const f = player.getIframe && player.getIframe();
+        if (f) {
+          f.title = featuredFrame.title;
+          f.setAttribute('allow', featuredFrame.getAttribute('allow') || '');
+          f.allowFullscreen = true;
+        }
+      };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      document.head.appendChild(s);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((en) => en.isIntersecting)) { io.disconnect(); start(); }
+      }, { rootMargin: '400px' });
+      io.observe(featuredFrame);
+    } else start();
+  }
+
   /* ---------- YouTube playlist grid ---------- */
   const grid = $('#video-grid');
   const status = $('#video-status');
